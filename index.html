@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BridgeHouse - Waiting List</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Noto+Serif+JP:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --stripe-color: #a3c9b8; 
+            --paper-bg: #ffffff; 
+            --border-color: #5a8c75; 
+            --text-color: #2c4a3e; 
+            --accent-red: #b03a2e;
+        }
+        
+        body { 
+            margin: 0; padding: 20px; min-height: 100vh; 
+            background-color: #ffffff; 
+            background-image: linear-gradient(90deg, transparent 50%, var(--stripe-color) 50%); 
+            background-size: 80px 100%; 
+            font-family: 'Noto Serif JP', serif; 
+            color: var(--text-color); 
+            display: flex; flex-direction: column; align-items: center; 
+        }
+
+        .content-wrapper { position: relative; z-index: 10; width: 100%; display: flex; flex-direction: column; align-items: center; }
+        
+        h1 { 
+            font-family: 'Dancing Script', cursive; 
+            font-size: 64px; 
+            margin: 20px 0 0 0; 
+            color: var(--text-color); 
+            text-shadow: 2px 2px 0px #ffffff; 
+            letter-spacing: 2px;
+        }
+        .waiting-title { 
+            font-size: 20px; 
+            margin-bottom: 30px; 
+            letter-spacing: 5px; 
+            font-weight: bold;
+            text-shadow: 1px 1px 0px #ffffff;
+        }
+
+        .card { 
+            background: var(--paper-bg); 
+            border: 1px solid #d1d9d4; 
+            padding: 40px 30px; 
+            border-radius: 8px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            margin-bottom: 25px; 
+            max-width: 420px; 
+            width: 100%; 
+            box-sizing: border-box; 
+            position: relative; 
+            text-align: center; 
+        }
+
+        .card::before {
+            content: "";
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 1px solid #d1d9d4;
+            pointer-events: none;
+            border-radius: 4px;
+        }
+
+        .big-num { font-size: 88px; font-weight: bold; margin: 10px 0; color: var(--accent-red); position: relative; z-index: 1; }
+        
+        .form-group { margin-bottom: 20px; text-align: left; position: relative; z-index: 2; }
+        label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 14px; color: #5a6e63; }
+        .required-mark { color: var(--accent-red); font-size: 11px; margin-left: 5px; }
+        
+        input, select { 
+            width: 100%; padding: 12px; border: 1px solid #dce4e0; 
+            background: white; font-family: inherit; font-size: 16px; 
+            box-sizing: border-box; border-radius: 4px; 
+        }
+        
+        input.error {
+            border-color: var(--accent-red);
+        }
+        
+        .error-message {
+            color: var(--accent-red);
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .error-message.show {
+            display: block;
+        }
+
+        button { 
+            background-color: var(--border-color); color: white; border: none; 
+            padding: 18px; cursor: pointer; width: 100%; font-size: 18px; 
+            font-weight: bold; border-radius: 4px; transition: 0.3s;
+            box-shadow: 0 4px 0 #3e5e4f; 
+            position: relative; z-index: 2;
+        }
+        button:active { transform: translateY(2px); box-shadow: 0 2px 0 #3e5e4f; }
+        button:disabled {
+            background-color: #a0ada7;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .caution-box { 
+            border: 1px dashed var(--accent-red); background: #fffafa; padding: 15px; 
+            margin-top: 20px; border-radius: 4px; color: var(--accent-red); 
+            font-size: 13px; line-height: 1.6; position: relative; z-index: 1;
+        }
+
+        #admin-panel { 
+            display: none; background: #fff; border: 1px solid var(--border-color); 
+            padding: 25px; margin-bottom: 30px; width: 100%; max-width: 600px; 
+            box-sizing: border-box; z-index: 100; box-shadow: 0 10px 40px rgba(0,0,0,0.2); 
+            border-radius: 8px;
+        }
+        .calling-status-box { background: #f0f7f4; border: 1px solid #d4e0d9; padding: 15px; margin-bottom: 20px; border-radius: 6px; }
+        .calling-now-text { font-size: 28px; font-weight: bold; color: var(--border-color); margin: 5px 0; }
+        .customer-list { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        .customer-list th, .customer-list td { border: 1px solid #dee5e1; padding: 12px 8px; text-align: left; }
+        .customer-list th { background: #f4f9f7; }
+        .row-calling { background-color: #fff9c4 !important; font-weight: bold; }
+        
+        .screenshot-box {
+            border: 1px dashed var(--accent-red); 
+            background: #fffafa; 
+            padding: 15px; 
+            margin-top: 20px; 
+            border-radius: 4px; 
+            color: var(--accent-red); 
+            font-size: 13px; 
+            line-height: 1.6; 
+            position: relative; 
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="content-wrapper">
+        <div id="admin-panel">
+            <p style="font-weight:bold; color:var(--border-color); margin:0 0 10px 0; font-size: 18px;">STAFF ONLY - BridgeHouse 管理画面</p>
+            <div class="calling-status-box">
+                <div style="font-size:12px;">現在呼び出し中：</div>
+                <div id="admin-calling-display" class="calling-now-text">-- 番 様</div>
+            </div>
+            <button onclick="doNext()" style="background:#4a7a64; margin-bottom: 15px;">次のお客様を呼ぶ</button>
+            <table class="customer-list">
+                <thead><tr><th>No.</th><th>お名前</th><th>人数</th><th>席</th></tr></thead>
+                <tbody id="wait-tbody"></tbody>
+            </table>
+            <button onclick="doReset()" style="background:#c62828; box-shadow: 0 4px 0 #8e0000; font-size:12px; padding:8px; width: auto; margin-top: 20px;">全リセット</button>
+        </div>
+
+        <h1>BridgeHouse</h1>
+        <div class="waiting-title">Waiting List</div>
+
+        <div class="card">
+            <div style="font-size:14px; letter-spacing: 2px; color: #8fa398; position: relative; z-index: 1;">ただいまの呼び出し番号</div>
+            <div class="big-num" id="call-out">--</div>
+        </div>
+
+        <div id="setup-ui" class="card">
+            <div class="form-group">
+                <label>お名前<span class="required-mark">*必須</span></label>
+                <input type="text" id="uname" placeholder="お名前を入力してください" required maxlength="50">
+                <div class="error-message" id="name-error"></div>
+            </div>
+            <div class="form-group">
+                <label>人数</label>
+                <select id="size">
+                    <option value="1">1名様</option><option value="2">2名様</option><option value="3">3名様</option><option value="4">4名様</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>ご希望のお席</label>
+                <select id="seat-pref">
+                    <option value="どちらでも">どちらでもいい</option><option value="店内">店内</option><option value="テラス席">テラス席</option>
+                </select>
+            </div>
+            <button onclick="doRegister()" id="register-btn">受付票を発行する</button>
+        </div>
+
+        <div id="result-ui" class="card" style="display:none;">
+            <div style="font-size:14px; letter-spacing: 2px; color: #8fa398; position: relative; z-index: 1;">あなたの番号</div>
+            <div class="big-num" id="my-num" style="color:var(--border-color);">--</div>
+            <div id="msg" style="font-weight: bold; font-size: 18px; margin: 10px 0; position: relative; z-index: 1;">少々お待ちください...</div>
+            <div class="screenshot-box">
+                <b>📸 スクリーンショットのお願い</b><br>
+                画面を閉じると番号がわからなくなる場合があります。この画面を<b>保存</b>してお待ちください。
+            </div>
+            <button id="cancel-btn" onclick="clearMyNumber()" style="background:#a0ada7; box-shadow: 0 4px 0 #7e8a84; margin-top:25px; font-size:14px;">順番待ちをキャンセル</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getFirestore, doc, onSnapshot, updateDoc, setDoc, getDoc, runTransaction, collection, query, orderBy, where, getDocs, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBI3-WlwShNp3SGNmcO0vmBav_opWkUSdA",
+            authDomain: "junban-867ef.firebaseapp.com",
+            projectId: "junban-867ef",
+            storageBucket: "junban-867ef.firebasestorage.app",
+            messagingSenderId: "340336553576",
+            appId: "1:340336553576:web:3d949adca91e3af78c95dd"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const sRef = doc(db, "shop", "status");
+        const qUsers = query(collection(db, "users"), orderBy("no", "asc"));
+
+        let currentCallingNum = 0;
+        let userDataList = [];
+
+        // XSS対策：HTMLエスケープ関数
+        const escapeHtml = (text) => {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        };
+
+        // 入力検証関数
+        const validateName = (name) => {
+            const errors = [];
+            
+            if (!name || name.trim().length === 0) {
+                errors.push('お名前を入力してください');
+            } else if (name.length > 50) {
+                errors.push('お名前は50文字以内で入力してください');
+            } else if (!/^[\p{L}\p{N}\s\-_.]+$/u.test(name)) {
+                errors.push('お名前に使用できない文字が含まれています');
+            }
+            
+            return errors;
+        };
+
+        // エラー表示関数
+        const showError = (message) => {
+            const errorElement = document.getElementById('name-error');
+            const nameInput = document.getElementById('uname');
+            
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+            nameInput.classList.add('error');
+            
+            setTimeout(() => {
+                errorElement.classList.remove('show');
+                nameInput.classList.remove('error');
+            }, 3000);
+        };
+
+        window.onload = () => {
+            const savedNo = localStorage.getItem('bridgehouse_my_no');
+            // 管理画面（993）以外で保存された番号があれば表示
+            if (savedNo && !window.location.search.includes('993')) {
+                // localStorageの値を検証
+                const num = parseInt(savedNo);
+                if (!isNaN(num) && num > 0) {
+                    showResultUI(savedNo);
+                } else {
+                    // 不正な値の場合は削除
+                    localStorage.removeItem('bridgehouse_my_no');
+                }
+            }
+        };
+
+        const showResultUI = (num) => {
+            document.getElementById('setup-ui').style.display = 'none';
+            document.getElementById('result-ui').style.display = 'block';
+            document.getElementById('my-num').innerText = escapeHtml(String(num));
+        };
+
+        window.clearMyNumber = async () => {
+            const savedNo = localStorage.getItem('bridgehouse_my_no');
+            if(!savedNo) return;
+            if(!confirm("順番待ちをキャンセルしてよろしいですか？")) return;
+
+            const cancelBtn = document.getElementById('cancel-btn');
+            cancelBtn.disabled = true;
+
+            try {
+                const num = parseInt(savedNo);
+                if (isNaN(num)) {
+                    throw new Error('無効な番号です');
+                }
+
+                const q = query(collection(db, "users"), where("no", "==", num));
+                const snap = await getDocs(q);
+                const deletePromises = [];
+                snap.forEach((d) => deletePromises.push(deleteDoc(d.ref)));
+                await Promise.all(deletePromises);
+                
+                localStorage.removeItem('bridgehouse_my_no');
+                location.reload();
+            } catch (e) {
+                console.error('キャンセルエラー:', e);
+                alert("エラーが発生しました。もう一度お試しください。");
+                cancelBtn.disabled = false;
+            }
+        };
+
+        const updateAdminDisplay = () => {
+            if (!window.location.search.includes('993')) return;
+            
+            const tbody = document.getElementById('wait-tbody');
+            tbody.innerHTML = "";
+            let callingName = "なし";
+            
+            userDataList.forEach(user => {
+                const isCalling = (user.no === currentCallingNum);
+                if (isCalling) callingName = escapeHtml(user.name);
+                const rowClass = isCalling ? 'row-calling' : '';
+                
+                // XSS対策：全てのユーザー入力をエスケープ
+                tbody.innerHTML += `<tr class="${rowClass}">
+                    <td>${escapeHtml(String(user.no))}</td>
+                    <td>${escapeHtml(user.name)}</td>
+                    <td>${escapeHtml(String(user.size))}名</td>
+                    <td>${escapeHtml(user.seat)}</td>
+                </tr>`;
+            });
+            
+            const displayText = currentCallingNum > 0 
+                ? `${escapeHtml(String(currentCallingNum))} 番 ${callingName} 様` 
+                : "-- 番 様";
+            document.getElementById('admin-calling-display').innerHTML = displayText;
+        };
+
+        if (window.location.search.includes('993')) {
+            document.getElementById('admin-panel').style.display = 'block';
+            onSnapshot(qUsers, (snap) => {
+                userDataList = [];
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    // データの検証
+                    if (data.no && data.name && data.size && data.seat) {
+                        userDataList.push(data);
+                    }
+                });
+                updateAdminDisplay();
+            }, (error) => {
+                console.error('データ取得エラー:', error);
+                alert('データの取得に失敗しました');
+            });
+        }
+
+        onSnapshot(sRef, (s) => {
+            if (!s.exists()) { 
+                setDoc(sRef, { calling: 0, next: 1 }).catch(err => {
+                    console.error('初期化エラー:', err);
+                });
+                return; 
+            }
+            
+            const data = s.data();
+            currentCallingNum = data.calling || 0;
+            document.getElementById('call-out').innerText = escapeHtml(String(data.calling || 0));
+            updateAdminDisplay();
+
+            // リロード時に保存された番号がある場合、現在の呼び出し番号と比較して表示を更新
+            const savedNo = localStorage.getItem('bridgehouse_my_no');
+            if (savedNo && !window.location.search.includes('993')) {
+                const myN = parseInt(savedNo);
+                if (!isNaN(myN) && myN > 0) {
+                    showResultUI(savedNo);
+                    const diff = myN - (data.calling || 0);
+                    
+                    if (diff < 0) {
+                        document.getElementById('msg').innerHTML = "<b style='color:#b03a2e;'>ご案内済み、またはキャンセル済みです</b>";
+                    } else {
+                        const msgText = diff > 0 
+                            ? `あと ${escapeHtml(String(diff))} 組待ちです` 
+                            : "あなたの番です！店内へお越しください";
+                        document.getElementById('msg').innerText = msgText;
+                    }
+                } else {
+                    localStorage.removeItem('bridgehouse_my_no');
+                }
+            }
+        }, (error) => {
+            console.error('ステータス監視エラー:', error);
+            alert('接続に失敗しました。ページを再読み込みしてください。');
+        });
+
+        window.doRegister = async () => {
+            const nameInput = document.getElementById('uname');
+            const name = nameInput.value.trim();
+            const size = document.getElementById('size').value;
+            const seat = document.getElementById('seat-pref').value;
+            
+            // 入力検証
+            const errors = validateName(name);
+            if (errors.length > 0) {
+                showError(errors[0]);
+                return;
+            }
+            
+            const registerBtn = document.getElementById('register-btn');
+            registerBtn.disabled = true;
+            registerBtn.textContent = '処理中...';
+            
+            try {
+                const num = await runTransaction(db, async (t) => {
+                    const snap = await t.get(sRef);
+                    if (!snap.exists()) {
+                        throw new Error('システムエラーが発生しました');
+                    }
+                    
+                    const n = snap.data().next || 1;
+                    
+                    // 番号の妥当性チェック
+                    if (!Number.isInteger(n) || n < 1 || n > 9999) {
+                        throw new Error('番号の発行に失敗しました');
+                    }
+                    
+                    t.update(sRef, { next: n + 1 });
+                    const uRef = doc(collection(db, "users"));
+                    t.set(uRef, { 
+                        no: n, 
+                        name: name, 
+                        size: parseInt(size), 
+                        seat: seat, 
+                        time: Date.now() 
+                    });
+                    return n;
+                });
+                
+                localStorage.setItem('bridgehouse_my_no', String(num));
+                showResultUI(num);
+            } catch (e) {
+                console.error('登録エラー:', e);
+                alert("エラーが発生しました。もう一度お試しください。");
+                registerBtn.disabled = false;
+                registerBtn.textContent = '受付票を発行する';
+            }
+        };
+
+        window.doNext = async () => {
+            try {
+                const s = await getDoc(sRef);
+                if (!s.exists()) {
+                    throw new Error('データが見つかりません');
+                }
+                
+                const currentCalling = s.data().calling || 0;
+                await updateDoc(sRef, { calling: currentCalling + 1 });
+            } catch (e) {
+                console.error('次へ進むエラー:', e);
+                alert('エラーが発生しました');
+            }
+        };
+
+        window.doReset = async () => {
+            const pw = prompt("パスワードを入力");
+            if (pw === "0993") {
+                if (!confirm("本当に全てのデータをリセットしますか？この操作は取り消せません。")) {
+                    return;
+                }
+                
+                try {
+                    await setDoc(sRef, { calling: 0, next: 1 });
+                    const q = await getDocs(collection(db, "users"));
+                    const deletePromises = [];
+                    q.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+                    await Promise.all(deletePromises);
+                    localStorage.clear();
+                    location.reload();
+                } catch (e) {
+                    console.error('リセットエラー:', e);
+                    alert('リセットに失敗しました');
+                }
+            } else if (pw !== null) {
+                alert('パスワードが正しくありません');
+            }
+        };
+    </script>
+</body>
+</html>
